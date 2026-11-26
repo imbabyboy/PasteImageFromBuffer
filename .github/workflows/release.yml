@@ -1,0 +1,89 @@
+name: Release
+
+# Мерж в main, который меняет приложение, собирает его и обновляет релиз.
+# Номер релиза — версия из файла VERSION: новая версия создаёт новый релиз,
+# при той же файлы в релизе заменяются.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Sources/**'
+      - 'tools/**'
+      - 'VERSION'
+      - 'CHANGELOG.md'
+      - '.github/workflows/release.yml'
+
+permissions:
+  contents: read
+
+# Мержи публикуются по очереди, иначе старая сборка могла бы заменить более новую.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Сборка
+        run: tools/build.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: out
+
+      - name: Версия
+        run: echo "VERSION=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_ENV"
+
+      # Имена без версии: ссылки вида releases/latest/download/PasteImage.dmg не меняются от релиза к релизу.
+      - name: Заметки из CHANGELOG.md
+        run: |
+          section() { awk -v h="## [$1]" 'index($0, h) == 1 {f=1; next} /^(## )?\[/ {f=0} f' CHANGELOG.md; }
+          body=$(section "$VERSION")
+          [ -n "$body" ] || body=$(section Unreleased)
+          {
+            printf 'Коммит %s.\n\n' "$GITHUB_SHA"
+            cat <<'NOTE'
+          **Установка.** Скачайте `PasteImage.dmg`, перетащите PasteImage в «Программы». Приложение не подписано сертификатом Apple, поэтому перед первым запуском выполните в Терминале:
+
+          ```sh
+          xattr -cr /Applications/PasteImage.app
+          ```
+
+          Затем запустите PasteImage и включите его в «Конфиденциальность и безопасность» → «Универсальный доступ». После обновления доступ, возможно, придётся выдать заново.
+
+          NOTE
+            printf '%s\n' "$body"
+          } > notes.md
+          cat notes.md
+
+      - name: Публикация
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" out/* --clobber
+            gh release edit "$tag" --notes-file notes.md --latest
+          else
+            gh release create "$tag" out/* --target "$GITHUB_SHA" --title "PasteImage $tag" --notes-file notes.md --latest
+          fi

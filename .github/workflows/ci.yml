@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Синтаксис скриптов
+        run: bash -n tools/build.sh
+
+      - name: Сборка
+        run: tools/build.sh
+
+      - name: Проверка сборки
+        run: |
+          app=build/PasteImage.app
+          archs=$(lipo -archs "$app/Contents/MacOS/PasteImage")
+          echo "Архитектуры: $archs"
+          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || { echo "нужна универсальная сборка"; exit 1; }
+          [ -f "$app/Contents/Resources/AppIcon.icns" ] || { echo "нет иконки"; exit 1; }
+          v=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
+          [ "$v" = "$(tr -d '[:space:]' < VERSION)" ] || { echo "версия в Info.plist ($v) не совпадает с VERSION"; exit 1; }
+          codesign --verify --deep --strict "$app"
+          hdiutil verify dist/PasteImage.dmg
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PasteImage
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7

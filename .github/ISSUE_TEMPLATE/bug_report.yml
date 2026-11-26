@@ -1,0 +1,48 @@
+name: Баг
+description: Что-то работает не так
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Что случилось
+      description: Что вы делали, что ожидали и что произошло.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести
+      placeholder: |
+        1. Сделал скриншот в буфер (⌃⇧⌘4)
+        2. Открыл папку в Finder, нажал ⌘V
+        3. Файл не появился
+  - type: dropdown
+    id: source
+    attributes:
+      label: Откуда картинка
+      options:
+        - Скриншот
+        - Браузер
+        - Telegram
+        - Другая программа
+  - type: dropdown
+    id: status
+    attributes:
+      label: Статус в окне PasteImage
+      options:
+        - Работает
+        - Нужен доступ
+        - Остановлен
+        - Не удалось включить перехват
+  - type: input
+    id: version
+    attributes:
+      label: Версия PasteImage
+      description: Finder → «Программы» → PasteImage → ⌘I
+      placeholder: 1.0.0
+  - type: input
+    id: os
+    attributes:
+      label: macOS и процессор
+      placeholder: macOS 15.2, Apple M1

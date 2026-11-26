@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Поддержка
+    url: https://github.com/imbabyboy/PasteImageFromBuffer/blob/main/SUPPORT.md
+    about: Частые неполадки и как их проверить — загляните перед тем, как писать.
+  - name: Уязвимость
+    url: https://github.com/imbabyboy/PasteImageFromBuffer/security/advisories/new
+    about: Об уязвимостях — приватно, не в публичном issue.

@@ -6,6 +6,8 @@ import Combine
 import SwiftUI
 
 let bundleID = "io.github.imbabyboy.pasteimage"
+/// --preview: только окно в состоянии «Работает», без перехвата и без изменений в системе (для скриншота в README).
+let isPreview = CommandLine.arguments.contains("--preview")
 let showWindowNote = Notification.Name("io.github.imbabyboy.pasteimage.show")
 
 // MARK: - Сохранение картинки
@@ -178,6 +180,7 @@ final class Service: ObservableObject {
     }
 
     var state: ServiceState {
+        if isPreview { return enabled ? .running : .stopped }
         if !enabled { return .stopped }
         if !trusted { return .needsAccess }
         return tapReady ? .running : .failed
@@ -185,6 +188,10 @@ final class Service: ObservableObject {
 
     private init() {
         defaults.register(defaults: ["enabled": true, "showInTray": true])
+        if isPreview {  // присваивания в init не вызывают didSet — настройки и автозапуск не трогаются
+            enabled = true; showInTray = true; autostart = true
+            return
+        }
         enabled = defaults.bool(forKey: "enabled")
         showInTray = defaults.bool(forKey: "showInTray")
         autostart = Autostart.isOn
@@ -198,6 +205,7 @@ final class Service: ObservableObject {
     }
 
     func apply() {
+        if isPreview { return }
         if enabled && trusted && eventTap == nil {
             let mask = CGEventMask(1 << CGEventType.keyDown.rawValue)
             if let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
@@ -242,7 +250,7 @@ struct SettingsView: View {
                 }
             }
 
-            Text("Жми **⌘V** в Finder, чтобы вставить картинку из буфера обмена файлом в открытую папку.")
+            Text("Жми **⌘V**, чтобы вставить картинку из буфера обмена в Finder.")
                 .fixedSize(horizontal: false, vertical: true)
 
             if s.state == .needsAccess {
@@ -283,6 +291,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var subs = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        if isPreview {
+            setupMainMenu()
+            showWindow()
+            return
+        }
         // Второй экземпляр: просим первый показать окно и выходим.
         let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
             .filter { $0 != NSRunningApplication.current }

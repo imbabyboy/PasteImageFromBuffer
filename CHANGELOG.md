@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-26
+
+### Изменено
+- Подсказка в окне короче: «Жми ⌘V, чтобы вставить картинку из буфера обмена в Finder.»
+
+### Добавлено
+- `PasteImage --preview` открывает только окно в состоянии «Работает», без перехвата ⌘V и без изменений в системе — для скриншота в README.
+
 ## [1.0.0] - 2026-11-26
 
 ### Добавлено
@@ -16,5 +24,6 @@
 - Иконка приложения, универсальная сборка для Apple Silicon и Intel, `dmg` и `zip`.
 - Автосборка релизов на GitHub Actions.
 
-[Unreleased]: https://github.com/imbabyboy/PasteImageFromBuffer/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/imbabyboy/PasteImageFromBuffer/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/imbabyboy/PasteImageFromBuffer/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/imbabyboy/PasteImageFromBuffer/releases/tag/v1.0.0

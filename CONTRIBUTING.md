@@ -36,6 +36,8 @@ tccutil reset Accessibility io.github.imbabyboy.pasteimage
 tccutil reset AppleEvents io.github.imbabyboy.pasteimage
 ```
 
+Скриншот для README снимается без выдачи доступа: `build/PasteImage.app/Contents/MacOS/PasteImage --preview` показывает только окно в состоянии «Работает» и ничего не меняет в системе. Снимите окно (⌘⇧4, пробел, клик по окну с ⌥ — без тени) и сохраните в `assets/screenshot.png`.
+
 ## Ветки
 
 Основная ветка — `main`, напрямую в неё пушит только владелец. Новая работа — в ветке `pi-<название>` и через pull request.
